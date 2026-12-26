@@ -1,0 +1,26 @@
+{
+  "mainImage": {
+    "name": "main.png",
+    "uri": "/fixtures/images/main.png",
+    "size": {
+      "width": 640,
+      "height": 640
+    }
+  },
+  "mainImageHiRes": {
+    "name": "main-hires.png",
+    "uri": "/fixtures/images/main-hires.png",
+    "size": {
+      "width": 1280,
+      "height": 1280
+    }
+  },
+  "bannerImage": {
+    "name": "main-hires.png",
+    "uri": "/fixtures/images/main-hires.png",
+    "size": {
+      "width": 1280,
+      "height": 1280
+    }
+  }
+}

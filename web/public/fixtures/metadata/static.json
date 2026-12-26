@@ -1,0 +1,11 @@
+{
+  "bannerText": "Kaia edition fixture",
+  "description": "Local fixture metadata. No third-party gallery keys.",
+  "descriptionEn": "Local fixture metadata.",
+  "backgroundColor": "#f1f1f1",
+  "tags": "#kaia #edition",
+  "tagsEn": "#kaia #edition",
+  "auctionStartPrice": 1,
+  "auctionMaxPrice": 100000,
+  "status": 3
+}

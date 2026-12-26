@@ -1,0 +1,43 @@
+name: Kairos smoke
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: kairos-smoke
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Skip when secret is absent
+        id: gate
+        env:
+          KAIA_PRIVATE_KEY: ${{ secrets.KAIA_PRIVATE_KEY }}
+        run: |
+          if [ -z "$KAIA_PRIVATE_KEY" ]; then
+            echo "SKIP: KAIA_PRIVATE_KEY is not set"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Install
+        if: steps.gate.outputs.skip != 'true'
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Compile
+        if: steps.gate.outputs.skip != 'true'
+        run: python scripts/compile_contracts.py
+      - name: Smoke
+        if: steps.gate.outputs.skip != 'true'
+        env:
+          PYTHONPATH: src
+          KAIA_PRIVATE_KEY: ${{ secrets.KAIA_PRIVATE_KEY }}
+        run: python -m edition live-smoke
