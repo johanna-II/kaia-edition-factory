@@ -58,7 +58,7 @@ export default function QualityInventory() {
             operator key. Missing key is SKIP, not PASS.
           </p>
           <p className="mt-2 text-sm text-fg-secondary">
-            <Link href="/#suite" className="link">
+            <Link href="/" className="link">
               Open visitor suite
             </Link>
             {" · "}
