@@ -66,6 +66,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     live = sub.add_parser("live-smoke", help="Kairos smoke; skips if no key")
     live.add_argument("--rpc-url", default=KAIROS_RPC_URL)
+
+    probe = sub.add_parser("probe", help="read-only Kairos chain id; no key required")
+    probe.add_argument("--rpc-url", default=KAIROS_RPC_URL)
     return parser
 
 
@@ -101,6 +104,12 @@ def main(argv: list[str] | None = None) -> int:
                 out["qr"] = write_qr_pair(urls, edition_id, Path("QR"))
                 out["claim"] = urls
             _print(out)
+            return 0
+        if args.command == "probe":
+            from edition.probe import probe_kairos
+
+            assert_rpc_url(args.rpc_url)
+            _print(probe_kairos(args.rpc_url))
             return 0
         if args.command == "live-smoke":
             return _live_smoke(args.rpc_url)

@@ -44,7 +44,7 @@ secrets.json
 # Local chain leftovers
 .mock-chain/
 *.pem
-QR/
+/QR/
 .orders.json
 .idempotency.json
 

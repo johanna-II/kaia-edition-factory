@@ -1,5 +1,9 @@
 {
   "mode": "mock",
   "chainId": 1001,
-  "mainnetBlocked": 8217
+  "mainnetBlocked": 8217,
+  "btcRejected": true,
+  "operatorKeysInBrowser": false,
+  "kairosRpc": "https://public-en-kairos.node.kaia.io",
+  "webMintBackend": "mock-json-rpc"
 }

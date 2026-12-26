@@ -25,7 +25,7 @@ def run_mock_demo(base_url: str = "http://127.0.0.1:3000") -> dict[str, Any]:
             "edition": "eth",
             "totalSupply": 20,
             "coin": 1,
-            "title": "생성테스트",
+            "title": "Create test",
             "quantityPerUser": 10,
         },
         {},

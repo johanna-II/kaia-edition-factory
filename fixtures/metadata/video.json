@@ -3,16 +3,16 @@
     "name": "clip.mp4",
     "uri": "/fixtures/video/clip.mp4",
     "size": {
-      "width": 1280,
-      "height": 720
+      "width": 320,
+      "height": 240
     }
   },
   "mainVideoHiRes": {
     "name": "clip.mp4",
     "uri": "/fixtures/video/clip.mp4",
     "size": {
-      "width": 1920,
-      "height": 1080
+      "width": 320,
+      "height": 240
     }
   }
 }

@@ -134,7 +134,7 @@ def test_sale_window_future() -> None:
 def test_default_title() -> None:
     window = {"startAt": "a", "endAt": "b"}
     assert default_title("eth", window, None).startswith("[eth]")
-    assert default_title("eth", window, "커스텀") == "커스텀"
+    assert default_title("eth", window, "Custom") == "Custom"
 
 
 @pytest.mark.unit

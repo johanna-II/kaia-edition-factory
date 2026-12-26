@@ -27,11 +27,19 @@ Supply, per-user limits, and sale windows are enforced in the drop contract (and
 - The Next.js app does not load operator keys.
 - Mock mode uses unlocked deterministic addresses and does not need a private key.
 
+## Web mock RPC
+
+The Next.js UI does not mint from `localStorage`. Browser actions call `/api/factory`, which speaks the mock JSON-RPC (`eth_sendTransaction` with unlocked mock accounts). `/api/mock-rpc` is read-only. `/api/kairos` is a read-only public Kairos probe. If `python -m mock_chain.run_server` is listening on `127.0.0.1:8546`, the web server uses that process. Otherwise it uses an in-process mock with the same methods.
+
+Purchases, claims, and bids use the selected mock account or a connected wallet address. The operator account is used only on the server for create, paid KRW mint, auction inventory, and settle. Operator keys are not loaded by the web app. Mock JSON-RPC does not verify wallet signatures; live Kairos actions stay on the CLI.
+
 ## Mock vs live
 
 `--mode mock` uses `src/mock_chain`. Transactions are deterministic hashes of sender, nonce, and calldata. Scenarios can force revert or rate-limit.
 
-`--mode live` requires compiled artifacts, `artifacts/addresses.kairos.json`, and an operator key. The smoke workflow deploys if needed, creates one airdrop edition, and claims one token.
+`python -m edition probe` reads Kairos chain id and block number with no operator key.
+
+`--mode live` requires compiled artifacts, `artifacts/addresses.kairos.json`, and an operator key. The smoke workflow deploys if needed, creates one airdrop edition, and claims one token. Without `KAIA_PRIVATE_KEY` or `KAIA_OPERATOR_KEY`, live smoke prints `SKIP` and does not deploy.
 
 ## Bulk
 

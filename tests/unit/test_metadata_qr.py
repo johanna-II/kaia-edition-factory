@@ -13,7 +13,7 @@ from edition.redact import redact
 @pytest.mark.unit
 def test_metadata_airdrop_video_offline_intalk() -> None:
     meta = build_metadata(
-        {"edition": "eth", "totalSupply": 4, "title": "비디오"},
+        {"edition": "eth", "totalSupply": 4, "title": "Video"},
         {"video": True, "offline": True, "intalk": True},
     )
     assert meta["airdrop"] is True

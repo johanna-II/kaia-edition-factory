@@ -22,7 +22,7 @@ Edition metadata is built from CLI flags and local fixtures. Third-party gallery
 ## Files
 
 - `fixtures/images/main.png` and `main-hires.png` — generated RGB fixtures.
-- `fixtures/video/clip.mp4` — local placeholder clip.
+- `fixtures/video/clip.mp4` — local mock clip. `scripts/make_fixtures.py` writes a 3-second 320×240 ffmpeg test clip when ffmpeg is on PATH; otherwise it keeps a checked-in fallback and reports that ffmpeg was unavailable.
 - `fixtures/metadata/*.json` — static copy, image sizes, video sizes.
 
 `tokenURI` values in mock point at `/fixtures/metadata/...`. The web app serves the same files from `web/public/fixtures`.
