@@ -30,27 +30,37 @@ export default function SignerBar({ onError }: { onError?: (message: string) => 
   }
 
   return (
-    <section className="panel">
-      <div className="panel-header">
-        <h2 className="text-lg">Signer</h2>
-        <span className="font-mono text-[11px] text-fg-muted">Kairos only</span>
-      </div>
-      <div className="space-y-3 p-4">
-        <p className="break-words text-sm text-fg-secondary">
-          Purchases, claims, and bids use the selected account. Mock accounts are unlocked test
-          addresses and are not wallet signatures. A connected wallet supplies an address only;
-          this mock UI does not verify a Kairos signature. Live wallet-signed actions stay on a
-          funded testnet account through the CLI.
-        </p>
-        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-          <button className="btn-secondary w-full sm:w-auto" type="button" onClick={() => writeSigner(mockBuyer())}>
-            Use mock buyer
+    <section className="panel px-3 py-2" aria-label="Signer">
+      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+        <div className="flex flex-wrap items-center gap-2" role="radiogroup" aria-label="Signer account">
+          <span className="eyebrow mr-1">Signer</span>
+          <button
+            className={signer.kind === "mock-buyer" ? "btn-primary btn-sm" : "btn-secondary btn-sm"}
+            type="button"
+            role="radio"
+            aria-checked={signer.kind === "mock-buyer"}
+            onClick={() => writeSigner(mockBuyer())}
+          >
+            Buyer
           </button>
-          <button className="btn-secondary w-full sm:w-auto" type="button" onClick={() => writeSigner(mockBidder())}>
-            Use mock bidder
+          <button
+            className={signer.kind === "mock-bidder" ? "btn-primary btn-sm" : "btn-secondary btn-sm"}
+            type="button"
+            role="radio"
+            aria-checked={signer.kind === "mock-bidder"}
+            onClick={() => writeSigner(mockBidder())}
+          >
+            Bidder
           </button>
-          <button className="btn-primary w-full sm:w-auto" type="button" onClick={onConnect} disabled={busy}>
-            Connect wallet
+          <button
+            className={signer.kind === "wallet" ? "btn-primary btn-sm" : "btn-secondary btn-sm"}
+            type="button"
+            role="radio"
+            aria-checked={signer.kind === "wallet"}
+            onClick={() => void onConnect()}
+            disabled={busy}
+          >
+            {busy ? "Connecting…" : "Wallet"}
           </button>
         </div>
         <p className="text-sm">
@@ -63,6 +73,15 @@ export default function SignerBar({ onError }: { onError?: (message: string) => 
           )}
         </p>
       </div>
+      <details className="mt-2 border-t border-line pt-2">
+        <summary className="cursor-pointer text-xs text-fg-secondary">Signer notes</summary>
+        <p className="mt-2 break-words text-xs text-fg-secondary">
+          Purchases, claims, and bids use the selected account. Mock accounts are unlocked test
+          addresses and are not wallet signatures. A connected wallet supplies an address only;
+          this mock UI does not verify a Kairos signature. Live wallet-signed actions stay on a
+          funded testnet account through the CLI. Kairos only.
+        </p>
+      </details>
     </section>
   );
 }

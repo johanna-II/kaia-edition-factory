@@ -7,12 +7,14 @@ import ThemeToggle from "./ThemeToggle";
 
 const NAV = [
   { href: "/", label: "Editions" },
+  { href: "/#suite", label: "Suite" },
   { href: "/docs", label: "Docs" },
   { href: "/quality", label: "Quality" },
 ] as const;
 
 function isActive(pathname: string, href: string): boolean {
   const path = pathname.replace(/\/$/, "") || "/";
+  if (href === "/#suite") return false;
   return href === "/" ? path === "/" : path.startsWith(href);
 }
 

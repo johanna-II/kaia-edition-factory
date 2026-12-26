@@ -3,18 +3,14 @@
 import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
 import SignerBar from "@/components/SignerBar";
+import SuiteGrid from "@/components/SuiteGrid";
 import { hasHangul } from "@/lib/accounts";
 import { factoryAction, loadFactory } from "@/lib/factoryClient";
 import type { FactorySnapshot } from "@/lib/factoryTypes";
+import { SEEDED_FIXTURE_IDS } from "@/lib/suiteCases";
 import type { EditionKind, PayMethod } from "@/lib/types";
 
-const FIXTURE_COPY: Record<string, string> = {
-  "coin-buy": "KAIA coin purchase",
-  "video-qr-claim": "Video airdrop with QR claim",
-  "krw-offchain": "KRW pending → paid → mint",
-  auction: "Auction bid and settle",
-  bulk: "Bulk claim with idempotent replay",
-};
+const SEEDED = new Set<string>(SEEDED_FIXTURE_IDS);
 
 export default function HomePage() {
   const [snapshot, setSnapshot] = useState<FactorySnapshot | null>(null);
@@ -71,21 +67,18 @@ export default function HomePage() {
   }
 
   const editions = snapshot?.editions ?? [];
+  const fixtures = SEEDED_FIXTURE_IDS.map((fixture) => editions.find((edition) => edition.fixture === fixture)).filter(
+    (edition): edition is NonNullable<typeof edition> => Boolean(edition),
+  );
+  const leftovers = editions.filter((edition) => !SEEDED.has(edition.fixture));
 
   return (
-    <div className="container-wide space-y-4 py-6">
-      <section className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+    <div className="container-wide space-y-3 py-5">
+      <section className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="eyebrow">§ Editions</p>
-          <h1 className="mt-1 text-3xl md:text-4xl">Edition test factory</h1>
-          <p className="mt-2 max-w-2xl break-words text-sm text-fg-secondary">
-            Five mock fixtures are ready: coin purchase, video QR claim, KRW off-chain mint, auction,
-            and bulk replay. Purchases, claims, and bids go through the mock JSON-RPC. Operator keys
-            never ship to the browser. Stack, architecture, and test strategy are on{" "}
-            <Link href="/docs" className="link">
-              Docs
-            </Link>
-            ; collected inventory and the Kairos probe are on{" "}
+          <h1 className="text-2xl md:text-3xl">Edition test factory</h1>
+          <p className="mt-1 max-w-2xl text-sm text-fg-secondary">
+            Mock-first visitor bench. Live suite cards run JSON-RPC; combo and pytest counts stay on{" "}
             <Link href="/quality" className="link">
               Quality
             </Link>
@@ -94,13 +87,14 @@ export default function HomePage() {
         </div>
         <div className="flex flex-wrap gap-2">
           <span className="badge-neutral">kairos 1001</span>
-          <span className="badge-neutral">{editions.length} editions</span>
           <span className="badge-accent">mock</span>
           {snapshot ? <span className="badge-neutral">{snapshot.backend}</span> : null}
         </div>
       </section>
 
       <SignerBar onError={setError} />
+
+      <SuiteGrid snapshot={snapshot} onSnapshot={setSnapshot} />
 
       {error ? (
         <p className="text-sm text-danger" role="alert">
@@ -114,136 +108,192 @@ export default function HomePage() {
       ) : null}
 
       {!snapshot ? (
-        <section className="panel px-6 py-10 text-center">
+        <section className="panel px-4 py-6 text-center">
           <p className="text-sm text-fg-secondary">Loading mock fixtures…</p>
         </section>
       ) : (
-        <ul className="space-y-3">
-          {editions.map((edition) => (
-            <li key={edition.id} className="panel">
-              <div className="flex flex-col gap-2 border-b border-line px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-                <h2 className="min-w-0 text-lg" lang={hasHangul(edition.title) ? "ko" : undefined}>
-                  <span className="font-mono text-[13px] text-fg-muted">#{edition.id}</span> {edition.title}
-                </h2>
-                <Link className="link text-sm" href={`/edition/${edition.id}`}>
-                  Open workbench
-                </Link>
+        <>
+          <section className="panel" aria-labelledby="fixtures-heading">
+            <div className="panel-header px-3 py-2">
+              <h2 id="fixtures-heading" className="text-lg">
+                Seeded fixtures
+              </h2>
+              <span className="font-mono text-[11px] text-fg-muted">{fixtures.length} of 5</span>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="data-table">
+                <caption className="sr-only">Seeded mock fixtures with remaining supply</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Id</th>
+                    <th scope="col">Title</th>
+                    <th scope="col">Remaining</th>
+                    <th scope="col">Workbench</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {fixtures.map((edition) => (
+                    <tr key={edition.id}>
+                      <td className="font-mono text-[13px]">#{edition.id}</td>
+                      <td lang={hasHangul(edition.title) ? "ko" : undefined}>{edition.title}</td>
+                      <td className="num">
+                        {edition.remaining}/{edition.totalSupply}
+                      </td>
+                      <td>
+                        <Link className="link text-sm" href={`/edition/${edition.id}`}>
+                          Open workbench
+                        </Link>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          {leftovers.length ? (
+            <details className="panel">
+              <summary className="cursor-pointer px-3 py-2 text-sm font-medium">
+                Other editions ({leftovers.length})
+              </summary>
+              <div className="overflow-x-auto border-t border-line">
+                <table className="data-table">
+                  <caption className="sr-only">Leftover and custom editions</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Id</th>
+                      <th scope="col">Title</th>
+                      <th scope="col">Remaining</th>
+                      <th scope="col">Workbench</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {leftovers.map((edition) => (
+                      <tr key={edition.id}>
+                        <td className="font-mono text-[13px]">#{edition.id}</td>
+                        <td lang={hasHangul(edition.title) ? "ko" : undefined}>{edition.title}</td>
+                        <td className="num">
+                          {edition.remaining}/{edition.totalSupply}
+                        </td>
+                        <td>
+                          <Link className="link text-sm" href={`/edition/${edition.id}`}>
+                            Open workbench
+                          </Link>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
-              <p className="break-words px-4 py-3 text-sm text-fg-secondary">
-                <span className="badge-neutral mr-2">{edition.kind}</span>
-                {FIXTURE_COPY[edition.fixture] || "Custom edition"}
-                {" · "}remaining <span className="num">{edition.remaining}/{edition.totalSupply}</span>
-                {" · "}KAIA <span className="num">{edition.coin}</span>
-                {" · "}KRW <span className="num">{edition.krw}</span>
-                {" · "}
-                {edition.airdrop ? "airdrop" : edition.kind === "auction" ? "auction" : "sale"}
-              </p>
-            </li>
-          ))}
-        </ul>
+            </details>
+          ) : null}
+        </>
       )}
 
-      <form className="panel" onSubmit={onCreate}>
-        <div className="panel-header">
-          <h2 className="text-lg">Create mock edition</h2>
-          <span className="font-mono text-[11px] text-fg-muted">mock JSON-RPC</span>
-        </div>
-        <div className="grid gap-3 p-4 md:grid-cols-2">
-          <div>
-            <label htmlFor="kind" className="field-label">
-              Edition kind
-            </label>
-            <select
-              id="kind"
-              name="kind"
-              className="field"
-              value={kind}
-              onChange={(event) => setKind(event.target.value as EditionKind)}
-            >
-              <option value="eth">Standard edition</option>
-              <option value="auction">Auction edition</option>
-            </select>
+      <details className="panel">
+        <summary className="cursor-pointer px-3 py-2 text-sm font-medium">Create mock edition</summary>
+        <form onSubmit={onCreate}>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-2">
+            <h2 className="text-lg">Create mock edition</h2>
+            <span className="font-mono text-[11px] text-fg-muted">mock JSON-RPC</span>
           </div>
-          <div>
-            <label htmlFor="title" className="field-label">
-              Title
-            </label>
-            <input id="title" name="title" className="field" defaultValue="Create test" />
+          <div className="grid gap-3 p-4 md:grid-cols-2">
+            <div>
+              <label htmlFor="kind" className="field-label">
+                Edition kind
+              </label>
+              <select
+                id="kind"
+                name="kind"
+                className="field"
+                value={kind}
+                onChange={(event) => setKind(event.target.value as EditionKind)}
+              >
+                <option value="eth">Standard edition</option>
+                <option value="auction">Auction edition</option>
+              </select>
+            </div>
+            <div>
+              <label htmlFor="title" className="field-label">
+                Title
+              </label>
+              <input id="title" name="title" className="field" defaultValue="Create test" />
+            </div>
+            <div>
+              <label htmlFor="totalSupply" className="field-label">
+                Total supply
+              </label>
+              <input id="totalSupply" name="totalSupply" type="number" className="field field-mono" defaultValue={5} />
+            </div>
+            <div>
+              <label htmlFor="quantityPerUser" className="field-label">
+                Limit per account
+              </label>
+              <input id="quantityPerUser" name="quantityPerUser" type="number" className="field field-mono" defaultValue={1} />
+            </div>
+            <div>
+              <label htmlFor="coin" className="field-label">
+                KAIA price
+              </label>
+              <input id="coin" name="coin" type="number" className="field field-mono" defaultValue={0} />
+            </div>
+            <div>
+              <label htmlFor="krw" className="field-label">
+                KRW price
+              </label>
+              <input id="krw" name="krw" type="number" className="field field-mono" defaultValue={0} />
+            </div>
+            <div>
+              <label htmlFor="pay" className="field-label">
+                Payment path
+              </label>
+              <select id="pay" name="pay" className="field">
+                <option value="">Automatic from prices</option>
+                <option value="coinmobile">KAIA and mobile</option>
+                <option value="coinbank">KAIA and bank</option>
+                <option value="mobile">Mobile</option>
+                <option value="bank">Bank</option>
+              </select>
+            </div>
+            {kind === "auction" ? (
+              <>
+                <div>
+                  <label htmlFor="auctionStartPrice" className="field-label">
+                    Auction start price (KAIA)
+                  </label>
+                  <input id="auctionStartPrice" name="auctionStartPrice" type="number" className="field field-mono" defaultValue={1} />
+                </div>
+                <div>
+                  <label htmlFor="auctionMaxPrice" className="field-label">
+                    Auction max price (KAIA)
+                  </label>
+                  <input id="auctionMaxPrice" name="auctionMaxPrice" type="number" className="field field-mono" defaultValue={100000} />
+                </div>
+              </>
+            ) : null}
+            <div className="flex flex-wrap items-center gap-4 md:col-span-2">
+              <label className="flex items-center gap-2 text-sm text-fg-secondary">
+                <input name="video" type="checkbox" className="h-4 w-4 accent-[var(--accent)]" /> Attach video fixture
+              </label>
+              <label className="flex items-center gap-2 text-sm text-fg-secondary">
+                <input name="offline" type="checkbox" className="h-4 w-4 accent-[var(--accent)]" /> Offline drop
+              </label>
+              <label className="flex items-center gap-2 text-sm text-fg-secondary">
+                <input name="intalk" type="checkbox" className="h-4 w-4 accent-[var(--accent)]" /> Intalk-only claim
+              </label>
+            </div>
+            <div className="md:col-span-2">
+              <button className="btn-primary" type="submit">
+                Create mock edition
+              </button>
+              <p className="mt-2 text-xs text-fg-muted">
+                Create is submitted by the mock factory operator on the server. Your selected account does
+                not sign this step.
+              </p>
+            </div>
           </div>
-          <div>
-            <label htmlFor="totalSupply" className="field-label">
-              Total supply
-            </label>
-            <input id="totalSupply" name="totalSupply" type="number" className="field field-mono" defaultValue={5} />
-          </div>
-          <div>
-            <label htmlFor="quantityPerUser" className="field-label">
-              Limit per account
-            </label>
-            <input id="quantityPerUser" name="quantityPerUser" type="number" className="field field-mono" defaultValue={1} />
-          </div>
-          <div>
-            <label htmlFor="coin" className="field-label">
-              KAIA price
-            </label>
-            <input id="coin" name="coin" type="number" className="field field-mono" defaultValue={0} />
-          </div>
-          <div>
-            <label htmlFor="krw" className="field-label">
-              KRW price
-            </label>
-            <input id="krw" name="krw" type="number" className="field field-mono" defaultValue={0} />
-          </div>
-          <div>
-            <label htmlFor="pay" className="field-label">
-              Payment path
-            </label>
-            <select id="pay" name="pay" className="field">
-              <option value="">Automatic from prices</option>
-              <option value="coinmobile">KAIA and mobile</option>
-              <option value="coinbank">KAIA and bank</option>
-              <option value="mobile">Mobile</option>
-              <option value="bank">Bank</option>
-            </select>
-          </div>
-          {kind === "auction" ? (
-            <>
-              <div>
-                <label htmlFor="auctionStartPrice" className="field-label">
-                  Auction start price (KAIA)
-                </label>
-                <input id="auctionStartPrice" name="auctionStartPrice" type="number" className="field field-mono" defaultValue={1} />
-              </div>
-              <div>
-                <label htmlFor="auctionMaxPrice" className="field-label">
-                  Auction max price (KAIA)
-                </label>
-                <input id="auctionMaxPrice" name="auctionMaxPrice" type="number" className="field field-mono" defaultValue={100000} />
-              </div>
-            </>
-          ) : null}
-          <div className="flex flex-wrap items-center gap-4 md:col-span-2">
-            <label className="flex items-center gap-2 text-sm text-fg-secondary">
-              <input name="video" type="checkbox" className="h-4 w-4 accent-[var(--accent)]" /> Attach video fixture
-            </label>
-            <label className="flex items-center gap-2 text-sm text-fg-secondary">
-              <input name="offline" type="checkbox" className="h-4 w-4 accent-[var(--accent)]" /> Offline drop
-            </label>
-            <label className="flex items-center gap-2 text-sm text-fg-secondary">
-              <input name="intalk" type="checkbox" className="h-4 w-4 accent-[var(--accent)]" /> Intalk-only claim
-            </label>
-          </div>
-          <div className="md:col-span-2">
-            <button className="btn-primary" type="submit">
-              Create mock edition
-            </button>
-            <p className="mt-2 text-xs text-fg-muted">
-              Create is submitted by the mock factory operator on the server. Your selected account does
-              not sign this step.
-            </p>
-          </div>
-        </div>
-      </form>
+        </form>
+      </details>
     </div>
   );
 }

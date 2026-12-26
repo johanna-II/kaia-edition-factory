@@ -14,6 +14,7 @@ import {
   snapshot,
   startKrw,
 } from "@/server/factory";
+import { runSuiteCase } from "@/server/suite";
 
 export const dynamic = "force-dynamic";
 
@@ -81,6 +82,10 @@ export async function POST(request: Request) {
     }
     if (action === "bulk") {
       return NextResponse.json(await runBulk(Number(body.editionId), String(body.idempotencyKey || "demo-bulk")));
+    }
+    if (action === "suite") {
+      const origin = new URL(request.url).origin;
+      return NextResponse.json(await runSuiteCase(String(body.caseId || ""), from, signerKind, origin));
     }
     return NextResponse.json({ error: "unknown action" }, { status: 400 });
   } catch (error) {

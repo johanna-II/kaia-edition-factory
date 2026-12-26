@@ -44,7 +44,7 @@ const CATALOG_PATH =
 const FIXTURES: Array<Omit<CatalogEdition, "id" | "uri" | "auctionId" | "tokenIds">> = [
   {
     kind: "eth",
-    title: "Create test",
+    title: "KAIA coin purchase",
     totalSupply: 20,
     quantityPerUser: 10,
     coin: 1,
@@ -375,7 +375,7 @@ export async function snapshot(): Promise<FactorySnapshot> {
 }
 
 export async function createEdition(input: {
-  kind: EditionKind;
+  kind: EditionKind | string;
   title: string;
   totalSupply: number;
   quantityPerUser: number;
@@ -384,11 +384,11 @@ export async function createEdition(input: {
   video: boolean;
   offline: boolean;
   intalk: boolean;
-  pay: PayMethod;
+  pay: PayMethod | string;
   auctionStartPrice: number;
   auctionMaxPrice: number;
 }): Promise<CatalogEdition> {
-  const kind = requireCreateKind(input.kind);
+  const kind = requireCreateKind(String(input.kind));
   const prices = parseCreatePrice(input.coin, input.krw);
   const pay = normalizePayMethod(String(input.pay || ""));
   createPayFlags(pay, prices.coin, prices.krw, kind);
