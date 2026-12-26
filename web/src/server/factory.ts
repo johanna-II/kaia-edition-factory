@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import {
   MOCK_AUCTION,
@@ -22,6 +22,13 @@ import type {
 } from "@/lib/factoryTypes";
 import type { EditionKind, PayMethod } from "@/lib/types";
 import { decodeAddress, decodeUint, encodeCall, paymentRef } from "./abi";
+import {
+  auctionCreateBounds,
+  createPayFlags,
+  normalizePayMethod,
+  parseCreatePrice,
+  requireCreateKind,
+} from "./createRules";
 import { detectBackend, rpcCall } from "./rpcBridge";
 
 type CatalogFile = {
@@ -31,7 +38,8 @@ type CatalogFile = {
   nextOrder: number;
 };
 
-const CATALOG_PATH = join(process.cwd(), ".mock-chain", "web-factory.json");
+const CATALOG_PATH =
+  process.env.KAIA_FACTORY_CATALOG || join(process.cwd(), ".mock-chain", "web-factory.json");
 
 const FIXTURES: Array<Omit<CatalogEdition, "id" | "uri" | "auctionId" | "tokenIds">> = [
   {
@@ -116,7 +124,10 @@ const FIXTURES: Array<Omit<CatalogEdition, "id" | "uri" | "auctionId" | "tokenId
   },
 ];
 
-const memory = globalThis as typeof globalThis & { __kaiaCatalog?: CatalogFile };
+const memory = globalThis as typeof globalThis & {
+  __kaiaCatalog?: CatalogFile;
+  __kaiaCatalogMtime?: number;
+};
 
 function emptyCatalog(): CatalogFile {
   return { editions: [], orders: [], bulk: {}, nextOrder: 1 };
@@ -134,15 +145,26 @@ function syncFixtureTitles(catalog: CatalogFile): boolean {
   return changed;
 }
 
+function catalogMtime(): number {
+  try {
+    return statSync(CATALOG_PATH).mtimeMs;
+  } catch {
+    return 0;
+  }
+}
+
 function loadCatalog(): CatalogFile {
-  if (memory.__kaiaCatalog) {
+  const mtime = catalogMtime();
+  if (memory.__kaiaCatalog && memory.__kaiaCatalogMtime === mtime) {
     return memory.__kaiaCatalog;
   }
   try {
     const raw = readFileSync(CATALOG_PATH, "utf8");
     memory.__kaiaCatalog = JSON.parse(raw) as CatalogFile;
+    memory.__kaiaCatalogMtime = catalogMtime();
   } catch {
     memory.__kaiaCatalog = emptyCatalog();
+    memory.__kaiaCatalogMtime = 0;
   }
   return memory.__kaiaCatalog;
 }
@@ -151,6 +173,7 @@ function saveCatalog(catalog: CatalogFile): void {
   memory.__kaiaCatalog = catalog;
   mkdirSync(dirname(CATALOG_PATH), { recursive: true });
   writeFileSync(CATALOG_PATH, JSON.stringify(catalog, null, 2));
+  memory.__kaiaCatalogMtime = catalogMtime();
 }
 
 function tokenFromReceipt(receipt: { logs?: Array<{ topics?: string[]; data?: string }> }): number {
@@ -210,8 +233,9 @@ async function readAuction(auctionId: number) {
 }
 
 async function createOnChain(input: Omit<CatalogEdition, "id" | "uri" | "auctionId" | "tokenIds">): Promise<CatalogEdition> {
-  const coinPay = input.coin > 0 && input.kind !== "auction";
-  const offchain = input.krw > 0;
+  const flags = createPayFlags(input.pay || "", input.coin, input.krw, input.kind);
+  const coinPay = flags.coinPay;
+  const offchain = flags.offchainPay;
   const data = encodeCall("createEdition(uint256,uint256,uint256,uint256,uint64,uint64,bool,bool,string)", [
     ["uint256", input.totalSupply],
     ["uint256", input.quantityPerUser],
@@ -364,14 +388,31 @@ export async function createEdition(input: {
   auctionStartPrice: number;
   auctionMaxPrice: number;
 }): Promise<CatalogEdition> {
-  if (input.kind !== "eth" && input.kind !== "auction") {
-    throw new Error("edition must be eth or auction");
+  const kind = requireCreateKind(input.kind);
+  const prices = parseCreatePrice(input.coin, input.krw);
+  const pay = normalizePayMethod(String(input.pay || ""));
+  createPayFlags(pay, prices.coin, prices.krw, kind);
+  const bounds =
+    kind === "auction"
+      ? auctionCreateBounds(input.auctionStartPrice, input.auctionMaxPrice)
+      : { start: 1, maximum: 100000 };
+  if (!Number.isFinite(input.totalSupply) || input.totalSupply < 1) {
+    throw new Error("totalSupply must be at least 1");
+  }
+  if (!Number.isFinite(input.quantityPerUser) || input.quantityPerUser < 1) {
+    throw new Error("quantityPerUser must be at least 1");
   }
   await seedIfNeeded();
   const catalog = loadCatalog();
   const edition = await createOnChain({
     ...input,
-    airdrop: input.kind !== "auction" && input.coin === 0 && input.krw === 0,
+    kind,
+    coin: prices.coin,
+    krw: prices.krw,
+    pay,
+    auctionStartPrice: bounds.start,
+    auctionMaxPrice: bounds.maximum,
+    airdrop: kind !== "auction" && prices.coin === 0 && prices.krw === 0,
     fixture: "custom",
   });
   catalog.editions.push(edition);

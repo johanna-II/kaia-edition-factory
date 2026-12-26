@@ -50,7 +50,7 @@ disallow_untyped_defs = false
 
 [tool.pytest.ini_options]
 minversion = "8.0"
-pythonpath = ["src"]
+pythonpath = ["src", "tests"]
 addopts = ["-ra", "--strict-markers"]
 testpaths = ["tests"]
 python_files = ["test_*.py"]

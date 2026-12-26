@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from edition.rules import (
+    auction_bounds,
     default_title,
     is_airdrop,
     parse_price,
@@ -78,8 +79,14 @@ def build_metadata(params: dict[str, Any], flags: dict[str, bool]) -> dict[str, 
         if params.get(optional) not in (None, ""):
             meta[optional] = int(params[optional])
     if kind == "auction":
-        meta["auctionStartPrice"] = int(params.get("auctionStartPrice") or static.get("auctionStartPrice") or 1)
-        meta["auctionMaxPrice"] = int(params.get("auctionMaxPrice") or static.get("auctionMaxPrice") or 100000)
+        start_raw = params.get("auctionStartPrice")
+        max_raw = params.get("auctionMaxPrice")
+        start_price, max_price = auction_bounds(
+            static.get("auctionStartPrice") if start_raw in (None, "") else start_raw,
+            static.get("auctionMaxPrice") if max_raw in (None, "") else max_raw,
+        )
+        meta["auctionStartPrice"] = start_price
+        meta["auctionMaxPrice"] = max_price
     return meta
 
 

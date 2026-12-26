@@ -30,6 +30,7 @@ def test_http_mock_chain_id() -> None:
         assert body["result"] == "0x3e9"
         with urlopen(f"http://127.0.0.1:{MOCK_RPC_PORT}", timeout=5) as health:
             assert b"mock" in health.read()
+            assert health.headers.get("Access-Control-Allow-Origin") == "*"
     finally:
         server.shutdown()
         server.server_close()

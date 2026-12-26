@@ -96,3 +96,4 @@ The public UI is mock-first. Home seeds the five demo fixtures. Purchases, claim
 
 - [docs/METADATA.md](docs/METADATA.md)
 - [docs/CHAIN.md](docs/CHAIN.md)
+- [docs/CREATE_TEST_DESIGN.md](docs/CREATE_TEST_DESIGN.md)
