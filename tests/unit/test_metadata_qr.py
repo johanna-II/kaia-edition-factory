@@ -62,11 +62,13 @@ def test_btc_metadata_rejected() -> None:
 
 
 @pytest.mark.unit
-def test_claim_urls_aos_strips_scheme() -> None:
+def test_claim_urls_keep_http_scheme() -> None:
     urls = claim_urls("https://example.test", 9, intalk_only=True)
     assert urls["ios"].startswith("https://")
-    assert not urls["aos"].startswith("http")
+    assert urls["aos"].startswith("https://")
     assert "intalk_only=true" in urls["ios"]
+    local = claim_urls("http://127.0.0.1:3000", 3)
+    assert local["aos"].startswith("http://")
 
 
 @pytest.mark.unit

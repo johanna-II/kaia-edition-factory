@@ -24,7 +24,17 @@ export default function EditionPage() {
   const wallet = "mock-wallet";
 
   if (!edition) {
-    return <p>Edition not found. Create one on the home page.</p>;
+    return (
+      <div className="container-wide py-6">
+        <section className="panel px-6 py-14 text-center">
+          <p className="font-serif text-xl text-fg">Edition not found.</p>
+          <p className="mx-auto mt-2 max-w-sm text-sm text-fg-secondary">Create one on the home page.</p>
+          <Link href="/" className="link mt-4 inline-block text-sm">
+            Back to editions
+          </Link>
+        </section>
+      </div>
+    );
   }
 
   function refresh(text: string) {
@@ -59,63 +69,103 @@ export default function EditionPage() {
   );
 
   return (
-    <div className="space-y-4">
-      <Link href="/" className="text-sm underline">
+    <div className="container-wide space-y-4 py-6">
+      <Link href="/" className="link text-sm">
         back
       </Link>
-      <h1 className="text-2xl font-semibold">{edition.title}</h1>
-      <Image src="/fixtures/images/main.png" alt="edition fixture" width={192} height={192} className="rounded object-cover" />
-      {edition.video ? (
-        <video className="w-full max-w-md" controls src="/fixtures/video/clip.mp4" />
-      ) : null}
-      <p className="text-sm">
-        supply {edition.minted}/{edition.totalSupply} · per user {edition.quantityPerUser}
-      </p>
-      {edition.airdrop ? (
-        <div className="rounded border bg-white p-3 text-sm">
-          <p>iOS claim: {urls.ios}</p>
-          <p>AOS claim: {urls.aos}</p>
-          <Link className="underline" href={`/claim/${editionId}${edition.intalk ? "?intalk_only=true" : ""}`}>
-            open claim page
-          </Link>
-        </div>
-      ) : edition.kind === "auction" ? (
-        <button className="rounded bg-stone-900 px-3 py-2 text-white" onClick={onAuction} type="button">
-          Mint and open auction
-        </button>
-      ) : (
-        <button className="rounded bg-stone-900 px-3 py-2 text-white" onClick={onBuy} type="button">
-          {edition.coin > 0 ? "Buy with wallet" : "Confirm simulated KRW and mint"}
-        </button>
-      )}
-      {auctions.map((auction) => (
-        <div key={auction.id} className="rounded border bg-white p-3 text-sm">
-          <p>
-            auction #{auction.id} high {auction.highestBid} by {auction.highestBidder || "-"}
+      <section className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+        <div>
+          <p className="eyebrow">§ Edition {edition.id}</p>
+          <h1 className="mt-1 text-3xl md:text-4xl">{edition.title}</h1>
+          <p className="mt-2 text-sm text-fg-secondary">
+            supply <span className="num">{edition.minted}/{edition.totalSupply}</span>
+            {" · "}per user <span className="num">{edition.quantityPerUser}</span>
           </p>
-          <button
-            className="mr-2 underline"
-            type="button"
-            onClick={() => {
-              bid(auction.id, "bidder-2", (auction.highestBid || auction.startPrice) + 1);
-              refresh("bid placed");
-            }}
-          >
-            bid
-          </button>
-          <button
-            className="underline"
-            type="button"
-            onClick={() => {
-              settle(auction.id);
-              refresh("settled");
-            }}
-          >
-            settle
-          </button>
         </div>
-      ))}
-      {message ? <p>{message}</p> : null}
+        <div className="flex flex-wrap gap-2">
+          <span className="badge-neutral">{edition.kind}</span>
+          <span className={edition.airdrop ? "badge-accent" : "badge-neutral"}>{edition.airdrop ? "airdrop" : "sale"}</span>
+        </div>
+      </section>
+
+      <div className="grid gap-4 lg:grid-cols-12">
+        <section className="panel lg:col-span-5">
+          <div className="panel-header">
+            <h2 className="text-lg">Fixture</h2>
+          </div>
+          <div className="space-y-3 p-4">
+            <Image
+              src="/fixtures/images/main.png"
+              alt="edition fixture"
+              width={192}
+              height={192}
+              className="rounded-md border border-line object-cover"
+            />
+            {edition.video ? <video className="w-full max-w-md rounded-md border border-line" controls src="/fixtures/video/clip.mp4" /> : null}
+          </div>
+        </section>
+
+        <section className="panel lg:col-span-7">
+          <div className="panel-header">
+            <h2 className="text-lg">Actions</h2>
+          </div>
+          <div className="space-y-4 p-4">
+            {edition.airdrop ? (
+              <div className="space-y-2 text-sm">
+                <p>
+                  iOS claim: <span className="font-mono text-[13px]">{urls.ios}</span>
+                </p>
+                <p>
+                  AOS claim: <span className="font-mono text-[13px]">{urls.aos}</span>
+                </p>
+                <Link className="link" href={`/claim/${editionId}${edition.intalk ? "?intalk_only=true" : ""}`}>
+                  open claim page
+                </Link>
+              </div>
+            ) : edition.kind === "auction" ? (
+              <button className="btn-primary" onClick={onAuction} type="button">
+                Mint and open auction
+              </button>
+            ) : (
+              <button className="btn-primary" onClick={onBuy} type="button">
+                {edition.coin > 0 ? "Buy with wallet" : "Confirm simulated KRW and mint"}
+              </button>
+            )}
+
+            {auctions.map((auction) => (
+              <div key={auction.id} className="rounded-md border border-line bg-sunken p-3 text-sm">
+                <p>
+                  auction <span className="font-mono">#{auction.id}</span> high{" "}
+                  <span className="num">{auction.highestBid}</span> by {auction.highestBidder || "-"}
+                </p>
+                <div className="mt-2 flex gap-2">
+                  <button
+                    className="btn-secondary btn-sm"
+                    type="button"
+                    onClick={() => {
+                      bid(auction.id, "bidder-2", (auction.highestBid || auction.startPrice) + 1);
+                      refresh("bid placed");
+                    }}
+                  >
+                    bid
+                  </button>
+                  <button
+                    className="btn-secondary btn-sm"
+                    type="button"
+                    onClick={() => {
+                      settle(auction.id);
+                      refresh("settled");
+                    }}
+                  >
+                    settle
+                  </button>
+                </div>
+              </div>
+            ))}
+            {message ? <p className="text-sm text-fg-secondary">{message}</p> : null}
+          </div>
+        </section>
+      </div>
     </div>
   );
 }

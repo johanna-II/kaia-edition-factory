@@ -1,4 +1,4 @@
-"""Airdrop claim URLs and QR images. AOS omits the scheme."""
+"""Airdrop claim URLs and QR images. Both platforms keep the http(s) scheme."""
 
 from __future__ import annotations
 
@@ -13,8 +13,7 @@ def claim_urls(base_url: str, edition_id: int, intalk_only: bool = False) -> dic
     if intalk_only:
         path += "?intalk_only=true"
     ios = f"{origin}{path}"
-    aos = ios.removeprefix("https://").removeprefix("http://")
-    return {"ios": ios, "aos": aos}
+    return {"ios": ios, "aos": ios}
 
 
 def write_qr_pair(urls: dict[str, str], edition_id: int, out_dir: Path) -> dict[str, str]:

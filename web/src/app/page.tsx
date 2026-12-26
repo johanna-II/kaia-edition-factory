@@ -55,100 +55,160 @@ export default function HomePage() {
   }
 
   return (
-    <div className="space-y-6">
-      <section className="rounded border border-stone-300 bg-white p-4">
-        <h1 className="text-2xl font-semibold">Mock editions</h1>
-        <p className="mt-2 text-sm text-stone-600">
-          Purchases, airdrop claims, and auction bids are signed in this UI. Operator keys never
-          ship to the browser. Live Kairos actions stay on the CLI.
-        </p>
-        <div className="mt-3 flex gap-3">
-          <button className="rounded bg-stone-900 px-3 py-1 text-white" onClick={onConnect} type="button">
-            Connect wallet
-          </button>
-          <span className="text-sm">wallet: {wallet}</span>
+    <div className="container-wide space-y-4 py-6">
+      <section className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+        <div>
+          <p className="eyebrow">§ Editions</p>
+          <h1 className="mt-1 text-3xl md:text-4xl">Mock editions</h1>
+          <p className="mt-2 max-w-2xl text-sm text-fg-secondary">
+            Purchases, airdrop claims, and auction bids are signed in this UI. Operator keys never
+            ship to the browser. Live Kairos actions stay on the CLI.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <span className="badge-neutral">kairos 1001</span>
+          <span className="badge-neutral">{editions.length} editions</span>
+          <span className="badge-accent">mock</span>
         </div>
       </section>
 
-      <form className="grid gap-3 rounded border border-stone-300 bg-white p-4 md:grid-cols-2" onSubmit={onCreate}>
-        <label className="text-sm">
-          edition
-          <select name="kind" className="mt-1 w-full border px-2 py-1">
-            <option value="eth">eth</option>
-            <option value="auction">auction</option>
-          </select>
-        </label>
-        <label className="text-sm">
-          title
-          <input name="title" className="mt-1 w-full border px-2 py-1" defaultValue="생성테스트" />
-        </label>
-        <label className="text-sm">
-          totalSupply
-          <input name="totalSupply" type="number" className="mt-1 w-full border px-2 py-1" defaultValue={5} />
-        </label>
-        <label className="text-sm">
-          quantityPerUser
-          <input name="quantityPerUser" type="number" className="mt-1 w-full border px-2 py-1" defaultValue={1} />
-        </label>
-        <label className="text-sm">
-          coin (KAIA)
-          <input name="coin" type="number" className="mt-1 w-full border px-2 py-1" defaultValue={0} />
-        </label>
-        <label className="text-sm">
-          krw
-          <input name="krw" type="number" className="mt-1 w-full border px-2 py-1" defaultValue={0} />
-        </label>
-        <label className="text-sm">
-          pay
-          <select name="pay" className="mt-1 w-full border px-2 py-1">
-            <option value="">auto</option>
-            <option value="coinmobile">coinmobile</option>
-            <option value="coinbank">coinbank</option>
-            <option value="mobile">mobile</option>
-            <option value="bank">bank</option>
-          </select>
-        </label>
-        <label className="text-sm">
-          auctionStartPrice
-          <input name="auctionStartPrice" type="number" className="mt-1 w-full border px-2 py-1" defaultValue={1} />
-        </label>
-        <label className="text-sm">
-          auctionMaxPrice
-          <input name="auctionMaxPrice" type="number" className="mt-1 w-full border px-2 py-1" defaultValue={100000} />
-        </label>
-        <label className="text-sm">
-          <input name="video" type="checkbox" /> video
-        </label>
-        <label className="text-sm">
-          <input name="offline" type="checkbox" /> offline
-        </label>
-        <label className="text-sm">
-          <input name="intalk" type="checkbox" /> intalk
-        </label>
-        <button className="rounded bg-emerald-800 px-3 py-2 text-white" type="submit">
-          Create mock edition
-        </button>
-      </form>
-      {error ? <p className="text-red-700">{error}</p> : null}
+      <section className="panel">
+        <div className="panel-header">
+          <h2 className="text-lg">Wallet</h2>
+          <span className="font-mono text-[11px] text-fg-muted">Kairos only</span>
+        </div>
+        <div className="flex flex-wrap items-center gap-3 p-4">
+          <button className="btn-secondary" onClick={onConnect} type="button">
+            Connect wallet
+          </button>
+          <span className="font-mono text-[13px] text-fg-secondary">wallet: {wallet}</span>
+        </div>
+      </section>
 
-      <ul className="space-y-3">
-        {editions.map((edition) => (
-          <li key={edition.id} className="rounded border border-stone-300 bg-white p-4">
-            <div className="flex items-center justify-between">
-              <strong>
-                #{edition.id} {edition.title}
-              </strong>
-              <Link className="text-sm underline" href={`/edition/${edition.id}`}>
-                open
-              </Link>
-            </div>
-            <p className="text-sm text-stone-600">
-              {edition.kind} · supply {edition.minted}/{edition.totalSupply} · KAIA {edition.coin} · KRW{" "}
-              {edition.krw} · {edition.airdrop ? "airdrop" : "sale"}
-            </p>
-          </li>
-        ))}
-      </ul>
+      <form className="panel" onSubmit={onCreate}>
+        <div className="panel-header">
+          <h2 className="text-lg">Create mock edition</h2>
+          <span className="font-mono text-[11px] text-fg-muted">localStorage</span>
+        </div>
+        <div className="grid gap-3 p-4 md:grid-cols-2">
+          <div>
+            <label htmlFor="kind" className="field-label">
+              edition
+            </label>
+            <select id="kind" name="kind" className="field">
+              <option value="eth">eth</option>
+              <option value="auction">auction</option>
+            </select>
+          </div>
+          <div>
+            <label htmlFor="title" className="field-label">
+              title
+            </label>
+            <input id="title" name="title" className="field" defaultValue="생성테스트" />
+          </div>
+          <div>
+            <label htmlFor="totalSupply" className="field-label">
+              totalSupply
+            </label>
+            <input id="totalSupply" name="totalSupply" type="number" className="field field-mono" defaultValue={5} />
+          </div>
+          <div>
+            <label htmlFor="quantityPerUser" className="field-label">
+              quantityPerUser
+            </label>
+            <input id="quantityPerUser" name="quantityPerUser" type="number" className="field field-mono" defaultValue={1} />
+          </div>
+          <div>
+            <label htmlFor="coin" className="field-label">
+              coin (KAIA)
+            </label>
+            <input id="coin" name="coin" type="number" className="field field-mono" defaultValue={0} />
+          </div>
+          <div>
+            <label htmlFor="krw" className="field-label">
+              krw
+            </label>
+            <input id="krw" name="krw" type="number" className="field field-mono" defaultValue={0} />
+          </div>
+          <div>
+            <label htmlFor="pay" className="field-label">
+              pay
+            </label>
+            <select id="pay" name="pay" className="field">
+              <option value="">auto</option>
+              <option value="coinmobile">coinmobile</option>
+              <option value="coinbank">coinbank</option>
+              <option value="mobile">mobile</option>
+              <option value="bank">bank</option>
+            </select>
+          </div>
+          <div>
+            <label htmlFor="auctionStartPrice" className="field-label">
+              auctionStartPrice
+            </label>
+            <input id="auctionStartPrice" name="auctionStartPrice" type="number" className="field field-mono" defaultValue={1} />
+          </div>
+          <div>
+            <label htmlFor="auctionMaxPrice" className="field-label">
+              auctionMaxPrice
+            </label>
+            <input id="auctionMaxPrice" name="auctionMaxPrice" type="number" className="field field-mono" defaultValue={100000} />
+          </div>
+          <div className="flex flex-wrap items-center gap-4 md:col-span-2">
+            <label className="flex items-center gap-2 text-sm text-fg-secondary">
+              <input name="video" type="checkbox" className="h-4 w-4 accent-[var(--accent)]" /> video
+            </label>
+            <label className="flex items-center gap-2 text-sm text-fg-secondary">
+              <input name="offline" type="checkbox" className="h-4 w-4 accent-[var(--accent)]" /> offline
+            </label>
+            <label className="flex items-center gap-2 text-sm text-fg-secondary">
+              <input name="intalk" type="checkbox" className="h-4 w-4 accent-[var(--accent)]" /> intalk
+            </label>
+          </div>
+          <div className="md:col-span-2">
+            <button className="btn-primary" type="submit">
+              Create mock edition
+            </button>
+          </div>
+        </div>
+      </form>
+      {error ? (
+        <p className="text-sm text-danger" role="alert">
+          {error}
+        </p>
+      ) : null}
+
+      {editions.length === 0 ? (
+        <section className="panel px-6 py-14 text-center">
+          <p className="font-serif text-xl text-fg">No editions yet.</p>
+          <p className="mx-auto mt-2 max-w-sm text-sm text-fg-secondary">
+            Create a mock edition above. It is stored in this browser.
+          </p>
+        </section>
+      ) : (
+        <ul className="space-y-3">
+          {editions.map((edition: Edition) => (
+            <li key={edition.id} className="panel">
+              <div className="panel-header">
+                <h2 className="text-lg">
+                  <span className="font-mono text-[13px] text-fg-muted">#{edition.id}</span> {edition.title}
+                </h2>
+                <Link className="link text-sm" href={`/edition/${edition.id}`}>
+                  open
+                </Link>
+              </div>
+              <p className="px-4 py-3 text-sm text-fg-secondary">
+                <span className="badge-neutral mr-2">{edition.kind}</span>
+                supply <span className="num">{edition.minted}/{edition.totalSupply}</span>
+                {" · "}KAIA <span className="num">{edition.coin}</span>
+                {" · "}KRW <span className="num">{edition.krw}</span>
+                {" · "}
+                {edition.airdrop ? "airdrop" : "sale"}
+              </p>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

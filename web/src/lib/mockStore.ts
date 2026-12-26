@@ -21,7 +21,7 @@ export function loadState(): MockState {
     return cachedState;
   }
   cachedRaw = raw;
-  cachedState = raw ? (JSON.parse(raw) as MockState) : { ...EMPTY, editions: [], tokens: [], auctions: [] };
+  cachedState = raw ? cloneState(JSON.parse(raw) as MockState) : cloneState(EMPTY);
   return cachedState;
 }
 
@@ -29,11 +29,23 @@ export function getServerState(): MockState {
   return EMPTY;
 }
 
+function cloneState(state: MockState): MockState {
+  return {
+    editions: state.editions.map((edition) => ({ ...edition })),
+    tokens: state.tokens.map((token) => ({ ...token })),
+    auctions: state.auctions.map((auction) => ({ ...auction })),
+    nextEditionId: state.nextEditionId,
+    nextTokenId: state.nextTokenId,
+    nextAuctionId: state.nextAuctionId,
+  };
+}
+
 export function saveState(state: MockState): void {
-  const raw = JSON.stringify(state);
+  const next = cloneState(state);
+  const raw = JSON.stringify(next);
   window.localStorage.setItem(KEY, raw);
   cachedRaw = raw;
-  cachedState = state;
+  cachedState = next;
   window.dispatchEvent(new Event("kaia-mock"));
 }
 
@@ -142,5 +154,5 @@ export function claimUrl(editionId: number, intalk: boolean): { ios: string; aos
   const origin = typeof window === "undefined" ? "http://127.0.0.1:3000" : window.location.origin;
   const path = `/claim/${editionId}${intalk ? "?intalk_only=true" : ""}`;
   const ios = `${origin}${path}`;
-  return { ios, aos: ios.replace(/^https?:\/\//, "") };
+  return { ios, aos: ios };
 }

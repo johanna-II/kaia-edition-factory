@@ -39,4 +39,4 @@ Automatic payment flags:
 
 ## Airdrop QR
 
-Claim URLs are local (`/claim/{id}`). iOS keeps `https://` (or `http://` in local dev). AOS strips the scheme. bit.ly is not used.
+Claim URLs are local (`/claim/{id}`). iOS and AOS both keep `https://` (or `http://` in local dev) so Android scanners open a real URL. bit.ly is not used.
