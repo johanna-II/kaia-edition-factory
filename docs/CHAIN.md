@@ -18,7 +18,7 @@ Ankr Kaia RPC is not used. Baobab hostnames are not used.
 - `EditionDrop` — `createEdition`, payable `buy`, `claimAirdrop`, `mintPaid` after simulated KRW, `operatorMint` for auction inventory.
 - `AuctionEscrow` — NFT escrow, KAIA bids, refund of the previous bidder, settle to winner or return if unsold. A bid equal to `maxPrice` settles immediately.
 
-Supply, per-user limits, and sale windows are enforced in the drop contract (and in the mock state machine).
+Supply, per-user limits, and sale windows are enforced in the drop contract (and in the mock state machine) when `startAt` / `endAt` are set. Current create paths still pass `startAt=0` and `endAt=0`, so metadata `future=` is not applied on-chain. That seam is listed in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Keys
 
@@ -32,6 +32,8 @@ Supply, per-user limits, and sale windows are enforced in the drop contract (and
 The Next.js UI does not mint from `localStorage`. Browser actions call `/api/factory`, which speaks the mock JSON-RPC (`eth_sendTransaction` with unlocked mock accounts). `/api/mock-rpc` is read-only. `/api/kairos` is a read-only public Kairos probe. If `python -m mock_chain.run_server` is listening on `127.0.0.1:8546`, the web server uses that process. Otherwise it uses an in-process mock with the same methods.
 
 Purchases, claims, and bids use the selected mock account or a connected wallet address. The operator account is used only on the server for create, paid KRW mint, auction inventory, and settle. Operator keys are not loaded by the web app. Mock JSON-RPC does not verify wallet signatures; live Kairos actions stay on the CLI.
+
+See [ARCHITECTURE.md](ARCHITECTURE.md) for the mode switch, dual mock backends, and trust boundaries.
 
 ## Mock vs live
 

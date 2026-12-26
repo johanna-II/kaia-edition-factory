@@ -57,7 +57,9 @@ Full cartesian of CLI levels is not feasible: 2×9×3×3×2^9×2×2 ≈ 250k raw
 2. the core `{edition/kind, price_mode, video, intalk, offline}` block is a full cartesian (higher-order / exhaustive for that pocket)
 3. explicit boundaries: min supply, per-user limit above supply, auction start=max, all optional IDs set, all media flags on
 
-Current generated sizes: **264** CLI helper creates, **114** CLI process creates (`python -m edition create`), **241** web factory creates, plus dedicated negative cases. Sizes are asserted in `tests/unit/test_create_combo_design.py` (CLI at least 200 rows; web at least 150). Each CLI helper case creates a mock edition and checks metadata plus on-chain supply, prices, payment flags, and remaining inventory. Web cases POST to the local factory when it is running.
+Current generated sizes: **264** CLI helper creates, **114** CLI process creates (`python -m edition create`), **241** web factory creates, plus dedicated negative cases. `tests/unit/test_create_combo_design.py` pins those sizes (CLI helper 264, CLI process 114, web 241) and still requires 3-way coverage. Each CLI helper case creates a mock edition and checks metadata plus on-chain supply, prices, payment flags, and remaining inventory. Web cases POST to the local factory at `http://127.0.0.1:3460/api/factory` when it is running. If the factory is down, the 241 web cases skip. GitHub CI does not start Next.js, so CI skip is expected and is not PASS.
+
+See [TESTING.md](TESTING.md) for suite commands, collected layer counts, and non-oracles.
 
 ## Intentionally untested here
 

@@ -12,6 +12,9 @@ export default function Footer() {
           <Link href="/" className="hover:text-fg">
             Editions
           </Link>
+          <Link href="/docs" className="hover:text-fg">
+            Docs
+          </Link>
           <Link href="/quality" className="hover:text-fg">
             Quality
           </Link>

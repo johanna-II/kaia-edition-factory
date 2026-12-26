@@ -8,6 +8,7 @@ from create_combo import (
     PRICE_MODES,
     WEB_FACTORS,
     cli_row_valid,
+    covering_array,
     generate_cli_cases,
     generate_web_cases,
     uncovered_tuples,
@@ -20,7 +21,8 @@ def test_cli_generator_is_deterministic_and_three_way() -> None:
     first = generate_cli_cases()
     second = generate_cli_cases()
     assert [case.values for case in first] == [case.values for case in second]
-    assert len(first) >= 200
+    assert len(first) == 264
+    assert len(covering_array(CLI_FACTORS, 3, cli_row_valid)) == 114
     rows = [case.values for case in first]
     assert uncovered_tuples(CLI_FACTORS, rows, 2, cli_row_valid) == set()
     assert uncovered_tuples(CLI_FACTORS, rows, 3, cli_row_valid) == set()
@@ -34,7 +36,7 @@ def test_web_generator_is_deterministic_and_three_way() -> None:
     first = generate_web_cases()
     second = generate_web_cases()
     assert [case.values for case in first] == [case.values for case in second]
-    assert len(first) >= 150
+    assert len(first) == 241
     rows = [case.values for case in first]
     assert uncovered_tuples(WEB_FACTORS, rows, 2, web_row_valid) == set()
     assert uncovered_tuples(WEB_FACTORS, rows, 3, web_row_valid) == set()

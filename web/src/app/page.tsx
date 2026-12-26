@@ -81,7 +81,15 @@ export default function HomePage() {
           <p className="mt-2 max-w-2xl break-words text-sm text-fg-secondary">
             Five mock fixtures are ready: coin purchase, video QR claim, KRW off-chain mint, auction,
             and bulk replay. Purchases, claims, and bids go through the mock JSON-RPC. Operator keys
-            never ship to the browser.
+            never ship to the browser. Stack, architecture, and test strategy are on{" "}
+            <Link href="/docs" className="link">
+              Docs
+            </Link>
+            ; collected inventory and the Kairos probe are on{" "}
+            <Link href="/quality" className="link">
+              Quality
+            </Link>
+            .
           </p>
         </div>
         <div className="flex flex-wrap gap-2">

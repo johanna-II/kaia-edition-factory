@@ -40,7 +40,7 @@ def test_web_form_and_api_expose_create_fields() -> None:
 def test_web_cases_cover_form_factors() -> None:
     cases = generate_web_cases()
     payloads = [web_payload(case.values) for case in cases]
-    assert len(payloads) >= 150
+    assert len(payloads) == 241
     for name, levels in WEB_FACTORS.items():
         if name == "price_mode":
             continue

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import quality from "../../../public/quality.json";
 import { loadFactory } from "@/lib/factoryClient";
@@ -14,6 +15,15 @@ type KairosProbe = {
   result: string;
   error?: string;
 };
+
+const DESIGN_GUARDS = [
+  "Mock JSON-RPC chain id 1001 (local stand-in, not Kairos membership)",
+  "Mainnet 8217 hard-blocked",
+  "edition=btc rejected",
+  "Operator keys never ship to the browser",
+  "KRW, bank, and mobile payments are simulated off-chain",
+  "Web mint uses mock JSON-RPC, not localStorage",
+] as const;
 
 export default function QualityPage() {
   const [snapshot, setSnapshot] = useState<FactorySnapshot | null>(null);
@@ -43,8 +53,15 @@ export default function QualityPage() {
           <p className="eyebrow">§ Quality</p>
           <h1 className="mt-1 text-3xl md:text-4xl">Quality</h1>
           <p className="mt-2 max-w-2xl break-words text-sm text-fg-secondary">
-            Test inventory, chain guards, mock JSON-RPC fixtures, and a read-only Kairos probe.
-            Live deploy stays on the CLI and needs a funded testnet-only operator key.
+            Pytest inventory, design guards, and a read-only Kairos probe. Mock mint stays on JSON-RPC. Live
+            deploy stays on the CLI and needs a funded testnet-only operator key. Missing key is SKIP, not PASS.
+          </p>
+          <p className="mt-2 text-sm text-fg-secondary">
+            Full strategy:{" "}
+            <Link href="/docs" className="link">
+              Docs
+            </Link>
+            .
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -60,13 +77,25 @@ export default function QualityPage() {
           <p className="mt-2 font-mono text-3xl">{quality.mode}</p>
         </div>
         <div className="panel p-4">
-          <p className="eyebrow">mock chain id</p>
-          <p className="mt-2 num text-3xl">{quality.chainId}</p>
+          <p className="eyebrow">collected tests</p>
+          <p className="mt-2 num text-3xl">{quality.totalTests}</p>
         </div>
         <div className="panel p-4">
-          <p className="eyebrow">fixtures</p>
-          <p className="mt-2 num text-3xl">{snapshot?.editions.length ?? "—"}</p>
+          <p className="eyebrow">web backend</p>
+          <p className="mt-2 font-mono text-xl">{snapshot?.backend ?? "—"}</p>
         </div>
+      </div>
+
+      <div className="panel">
+        <div className="panel-header">
+          <h2 className="text-lg">Stack</h2>
+        </div>
+        <ul className="divide-y divide-line text-sm">
+          <li className="px-4 py-3">Solidity 0.8.24 contracts: EditionNFT, EditionDrop, AuctionEscrow</li>
+          <li className="px-4 py-3">Python 3.12 CLI and mock JSON-RPC on port 8546</li>
+          <li className="px-4 py-3">Next.js 16 mock-first UI on local port 3460</li>
+          <li className="px-4 py-3">pytest layers listed below; create covering arrays 264 / 114 / 241</li>
+        </ul>
       </div>
 
       <div className="panel">
@@ -104,32 +133,51 @@ export default function QualityPage() {
 
       <div className="panel">
         <div className="panel-header">
-          <h2 className="text-lg">Guards</h2>
+          <h2 className="text-lg">Design guards</h2>
+          <span className="font-mono text-[11px] text-fg-muted">not live test output</span>
+        </div>
+        <ul className="divide-y divide-line text-sm">
+          {DESIGN_GUARDS.map((guard) => (
+            <li key={guard} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+              <span>{guard}</span>
+              <span className="badge-neutral">design guard</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="panel">
+        <div className="panel-header">
+          <h2 className="text-lg">Mock vs live</h2>
+        </div>
+        <p className="px-4 py-3 text-sm text-fg-secondary">
+          Public UI mint uses mock JSON-RPC and does not deploy to Kairos. Mock chain id 1001 is a local
+          stand-in. Mock success is not EVM execution of the contracts. Live deploy stays on the CLI.
+        </p>
+      </div>
+
+      <div className="panel">
+        <div className="panel-header">
+          <h2 className="text-lg">Create combinatorial sizes</h2>
         </div>
         <ul className="divide-y divide-line text-sm">
           <li className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-            <span>Mock JSON-RPC chain id 1001</span>
-            <span className="badge-success">pass</span>
+            <span>CLI helper creates</span>
+            <span className="num">{quality.combo.cliHelper}</span>
           </li>
           <li className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-            <span>Mainnet 8217 hard-blocked</span>
-            <span className="badge-success">pass</span>
+            <span>CLI process creates</span>
+            <span className="num">{quality.combo.cliProcess}</span>
           </li>
-          <li className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-            <span>edition=btc rejected</span>
-            <span className="badge-success">pass</span>
-          </li>
-          <li className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-            <span>Operator keys never ship to the browser</span>
-            <span className="badge-success">pass</span>
-          </li>
-          <li className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-            <span>KRW, bank, and mobile payments are simulated off-chain</span>
-            <span className="badge-success">pass</span>
-          </li>
-          <li className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-            <span>Web mint uses mock JSON-RPC, not localStorage</span>
-            <span className="badge-success">pass</span>
+          <li className="px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <span>Web factory creates</span>
+              <span className="num">{quality.combo.web}</span>
+            </div>
+            <p className="mt-1 text-fg-secondary">
+              These {quality.combo.web} cases run only if the local factory on port 3460 is up. GitHub CI does
+              not start Next.js, so they skip in CI. Skip is not PASS.
+            </p>
           </li>
         </ul>
       </div>
@@ -137,23 +185,45 @@ export default function QualityPage() {
       <div className="panel">
         <div className="panel-header">
           <h2 className="text-lg">Test inventory</h2>
-          {snapshot ? <span className="font-mono text-[11px] text-fg-muted">{snapshot.backend}</span> : null}
+          <span className="font-mono text-[11px] text-fg-muted">{quality.collectCommand}</span>
         </div>
         {error ? (
           <p className="px-4 py-3 text-sm text-danger" role="alert">
             {error}
           </p>
-        ) : (
-          <ul className="divide-y divide-line text-sm">
-            {(snapshot?.editions ?? []).map((edition) => (
-              <li key={edition.id} className="px-4 py-3">
-                <span className="font-mono text-[12px] text-fg-muted">#{edition.id}</span> {edition.title}
-                {" · "}
-                {edition.fixture} · remaining {edition.remaining}/{edition.totalSupply}
-              </li>
-            ))}
-          </ul>
-        )}
+        ) : null}
+        <div className="overflow-x-auto">
+          <table className="data-table">
+            <caption className="sr-only">Pytest layers and collected counts</caption>
+            <thead>
+              <tr>
+                <th scope="col">Layer</th>
+                <th scope="col">Path</th>
+                <th scope="col">Count</th>
+                <th scope="col">Runner</th>
+              </tr>
+            </thead>
+            <tbody>
+              {quality.layers.map((layer) => (
+                <tr key={layer.key}>
+                  <td>
+                    <span className="font-medium">{layer.label}</span>
+                    <div className="text-xs text-fg-secondary">{layer.description}</div>
+                  </td>
+                  <td className="font-mono text-[12px]">{layer.path}</td>
+                  <td className="num">{layer.count}</td>
+                  <td className="text-sm text-fg-secondary">{layer.runner}</td>
+                </tr>
+              ))}
+              <tr>
+                <td className="font-medium">Total</td>
+                <td className="font-mono text-[12px]">tests/</td>
+                <td className="num">{quality.totalTests}</td>
+                <td className="text-sm text-fg-secondary">pytest --collect-only</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );

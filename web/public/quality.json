@@ -5,5 +5,57 @@
   "btcRejected": true,
   "operatorKeysInBrowser": false,
   "kairosRpc": "https://public-en-kairos.node.kaia.io",
-  "webMintBackend": "mock-json-rpc"
+  "webMintBackend": "mock-json-rpc",
+  "collectCommand": "pytest tests/unit tests/integration tests/contracts tests/security tests/performance --collect-only --mode mock",
+  "totalTests": 726,
+  "layers": [
+    {
+      "key": "unit",
+      "label": "Unit",
+      "path": "tests/unit",
+      "count": 64,
+      "runner": "pytest",
+      "description": "Rules, ABI helpers, chain guards, metadata/QR, create-combo design"
+    },
+    {
+      "key": "integration",
+      "label": "Integration",
+      "path": "tests/integration",
+      "count": 648,
+      "runner": "pytest + mock JSON-RPC",
+      "description": "Mock flows, HTTP mock :8546, 264 helper creates, 114 CLI creates, 241 web creates when the local factory is up"
+    },
+    {
+      "key": "contract",
+      "label": "Contract artifacts",
+      "path": "tests/contracts",
+      "count": 6,
+      "runner": "pytest",
+      "description": "ABI surface, buy selector, bytecode present. Not EVM execution."
+    },
+    {
+      "key": "security",
+      "label": "Security",
+      "path": "tests/security",
+      "count": 7,
+      "runner": "pytest",
+      "description": "Mainnet block, no keys in tree, live smoke skip, web bundle has no operator key names"
+    },
+    {
+      "key": "performance",
+      "label": "Performance",
+      "path": "tests/performance",
+      "count": 1,
+      "runner": "pytest",
+      "description": "Mock bulk of 5 under two seconds"
+    }
+  ],
+  "combo": {
+    "cliHelper": 264,
+    "cliProcess": 114,
+    "web": 241,
+    "webRequiresLocalFactory": true,
+    "webFactoryUrl": "http://127.0.0.1:3460/api/factory",
+    "ciStartsNext": false
+  }
 }

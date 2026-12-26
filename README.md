@@ -4,6 +4,24 @@ KIP-17 edition factory for Kaia.
 
 `edition=btc` is rejected. Supported kinds are `eth` and `auction`. Klaytn is Kaia: live mode talks only to Kairos (`chain id 1001`). Mainnet `8217` is hard-blocked.
 
+The public UI is mock-first. It mints through mock JSON-RPC and does not deploy to Kairos. Mock chain id `1001` is a local stand-in. Mock success is selector state-machine execution, not EVM execution of the contracts.
+
+## Stack
+
+| Layer | Technology |
+|-------|------------|
+| Contracts | Solidity 0.8.24 (`EditionNFT`, `EditionDrop`, `AuctionEscrow`) |
+| CLI and mock chain | Python 3.12, `src/edition`, `src/mock_chain` |
+| Web | Next.js 16, React 19, TypeScript `~6.0.3` |
+| Tests | pytest (unit, integration, artifact contract, security, performance) |
+| CI | GitHub Actions: mock pytest, frontend build, contract compile, security scan, optional Kairos smoke |
+
+## Architecture
+
+Default runtime is `--mode mock`: a local JSON-RPC selector state machine, either in-process or on port 8546. The web server uses the Python mock when `:8546` is healthy, otherwise an in-process TypeScript mock with the same methods. `--mode live` is CLI-only and talks to Kairos. There is no plugin host. `/api/kairos` and `python -m edition probe` are read-only. Live deploy needs a testnet-only operator key; a missing key is `SKIP`, not `PASS`. Operator keys never go to the browser.
+
+Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/CHAIN.md](docs/CHAIN.md).
+
 ## First release
 
 | Mode | What runs |
@@ -46,6 +64,17 @@ python -m mock_chain.run_server
 
 ## Tests
 
+| Layer | Collected |
+|-------|----------:|
+| Unit | 64 |
+| Integration | 648 |
+| Contract (artifacts) | 6 |
+| Security | 7 |
+| Performance | 1 |
+| **Total** | **726** |
+
+Create covering arrays: **264** CLI helper, **114** CLI process, **241** web factory. The web 241 run only if the local factory on port 3460 is up. GitHub CI does not start Next.js, so those cases skip in CI. Skip is not PASS.
+
 ```powershell
 $env:PYTHONPATH = "src"
 python -m pytest tests/unit tests/integration tests/contracts tests/security tests/performance --mode mock
@@ -56,6 +85,8 @@ Compile contracts:
 ```powershell
 python scripts/compile_contracts.py
 ```
+
+Strategy and oracles: [docs/TESTING.md](docs/TESTING.md), [docs/CREATE_TEST_DESIGN.md](docs/CREATE_TEST_DESIGN.md).
 
 ## Live Kairos
 
@@ -84,16 +115,28 @@ If the secret is absent, live smoke prints `SKIP` and exits 0. Deploy is not fak
 
 ## Web
 
+Local preview port **3460** (combinatorial web tests expect this port):
+
 ```powershell
 cd web
 npm install
-npm run dev
+npx next dev -p 3460
 ```
 
-The public UI is mock-first. Home seeds the five demo fixtures. Purchases, claims, and bids go through the mock JSON-RPC. There is no operator mint button, and operator keys never ship to the browser.
+Open [http://localhost:3460](http://localhost:3460). Docs: [http://localhost:3460/docs](http://localhost:3460/docs). Quality: [http://localhost:3460/quality](http://localhost:3460/quality).
+
+The public UI is mock-first. Home seeds the five demo fixtures. Purchases, claims, and bids go through the mock JSON-RPC. There is no operator mint button, and operator keys never ship to the browser. The UI does not deploy contracts to Kairos.
+
+Live site: [https://kaia-edition-factory.vercel.app](https://kaia-edition-factory.vercel.app).
+
+## Honesty
+
+Mock PASS is not a Kairos deploy. Artifact tests check ABI and bytecode files, not EVM execution. Sale windows from `future=` are written to metadata and are not applied on the current create path. Dual mock implementations (Python and TypeScript) can drift. Web catalog JSON can drift from mock-chain state. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Docs
 
-- [docs/METADATA.md](docs/METADATA.md)
-- [docs/CHAIN.md](docs/CHAIN.md)
-- [docs/CREATE_TEST_DESIGN.md](docs/CREATE_TEST_DESIGN.md)
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — stack, runtime, mocks, trust boundaries, known seams
+- [docs/TESTING.md](docs/TESTING.md) — suites, layer counts, CI map, skip rules
+- [docs/CREATE_TEST_DESIGN.md](docs/CREATE_TEST_DESIGN.md) — create combinatorial factors and generated sizes
+- [docs/CHAIN.md](docs/CHAIN.md) — networks, contracts, keys, mock vs live
+- [docs/METADATA.md](docs/METADATA.md) — CLI metadata, fixtures, QR claim URLs

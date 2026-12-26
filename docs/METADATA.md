@@ -12,7 +12,7 @@ Edition metadata is built from CLI flags and local fixtures. Third-party gallery
 | `coin` | KAIA price. `0` / omitted with `krw` omitted means airdrop (unless auction). |
 | `krw` | Off-chain KRW price. Simulated; never sent to Kairos. |
 | `pay` | `coinmobile`, `coinbank`, `mobile`, `bank`. Omitted → automatic from prices. |
-| `future=yyyy-mm-dd` | Sale window start. End is +1 day, deadline +1 hour. |
+| `future=yyyy-mm-dd` | Sale window start in metadata. End is +1 day, deadline +1 hour. Current create paths still pass `startAt=0` / `endAt=0` on-chain; see [ARCHITECTURE.md](ARCHITECTURE.md). |
 | `-v` | Attach video fixture metadata. |
 | `-i` | Intalk-only airdrop URL. |
 | `-o` | Offline flag. |
@@ -36,6 +36,8 @@ Automatic payment flags:
 - coin + krw → coin + bank + mobile
 - explicit `pay=` overrides the automatic set
 - airdrop and auction default to all payment flags off; auction inventory is operator-minted, then listed
+
+Related: [CHAIN.md](CHAIN.md), [ARCHITECTURE.md](ARCHITECTURE.md), [TESTING.md](TESTING.md).
 
 ## Airdrop QR
 
