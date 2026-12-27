@@ -52,3 +52,12 @@ secrets.json
 # Operator keys must never be committed
 *.key
 keystore/
+
+# Environment files and private credentials
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+id_rsa
+id_ed25519

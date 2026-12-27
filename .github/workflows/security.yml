@@ -3,11 +3,16 @@ name: Security
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
   scan:
@@ -15,23 +20,29 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Install
+        id: install
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
       - name: Bandit
         run: bandit -r src/edition src/mock_chain -q
       - name: pip-audit
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         # pillow 13.0.0 is current; CVE-2026-137940 has no published fix yet.
         run: pip-audit --skip-editable --ignore-vuln CVE-2026-137940
       - name: Secret scan
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: |
           detect-secrets scan --exclude-files 'node_modules' --exclude-files '\.venv' --exclude-files 'package-lock.json' --exclude-files '\.next' --exclude-files 'artifacts' > secrets.json
           python -c "import json,sys; data=json.load(open('secrets.json', encoding='utf-8')); results=data.get('results', {}); print(json.dumps(results, indent=2) if results else 'no secrets detected'); sys.exit(1 if results else 0)"
       - name: Security tests
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         env:
           PYTHONPATH: src
         run: pytest tests/security --mode mock
