@@ -61,11 +61,11 @@ def generate_test_data(out: Path) -> dict[str, Any]:
     }
     for (orientation, resolution), (width, height) in DIMENSIONS.items():
         name = f"{orientation}-{resolution}.png"
-        image = Image.new("RGB", (width, height), colors[orientation])
-        draw = ImageDraw.Draw(image)
+        canvas = Image.new("RGB", (width, height), colors[orientation])
+        draw = ImageDraw.Draw(canvas)
         draw.rectangle((12, 12, width - 13, height - 13), outline=(255, 255, 255), width=4)
         draw.text((28, 28), f"{orientation} {width}x{height}", fill=(255, 255, 255))
-        image.save(out / "images" / name, format="PNG")
+        canvas.save(out / "images" / name, format="PNG")
         images[(orientation, resolution)] = {
             "name": name,
             "uri": f"images/{name}",
