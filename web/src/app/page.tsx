@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
+import GeneratedTestData from "@/components/GeneratedTestData";
 import SignerBar from "@/components/SignerBar";
 import SuiteGrid from "@/components/SuiteGrid";
 import { hasHangul } from "@/lib/accounts";
@@ -74,23 +75,58 @@ export default function HomePage() {
 
   return (
     <div className="container-wide space-y-3 py-5">
-      <section className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-2xl md:text-3xl">Edition test factory</h1>
-          <p className="mt-1 max-w-2xl text-sm text-fg-secondary">
-            Mock-first visitor bench. Live suite cards run JSON-RPC; combo and pytest counts stay on{" "}
-            <Link href="/quality" className="link">
-              Quality
-            </Link>
-            .
-          </p>
+      <section className="space-y-4 pb-1">
+        <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+          <div>
+            <p className="eyebrow">§ Kaia Edition Factory</p>
+            <h1 className="mt-1 max-w-4xl text-3xl md:text-4xl">Test data generator for Kaia NFT editions</h1>
+            <p className="mt-3 max-w-3xl text-sm leading-6 text-fg-secondary">
+              Generate NFT test data in one step by combining payment methods, image resolutions, landscape and portrait
+              images, and airdrop claim limits. Use the generated data immediately to design and run test cases,
+              without manually uploading images and entering information in the back office. See the{" "}
+              <Link href="/quality" className="link">
+                Quality
+              </Link>{" "}
+              page for the test strategy and quality rules.
+            </p>
+            <p className="mt-2 max-w-3xl text-sm leading-6 text-fg-secondary">
+              Goal: reduce test preparation time by 98% or more, and keep test preparation independent of the shared
+              back-office page.
+            </p>
+          </div>
+          <div className="flex shrink-0 flex-wrap gap-2">
+            <span className="badge-neutral">kairos 1001</span>
+            <span className="badge-accent">mock</span>
+            {snapshot ? <span className="badge-neutral">{snapshot.backend}</span> : null}
+          </div>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <span className="badge-neutral">kairos 1001</span>
-          <span className="badge-accent">mock</span>
-          {snapshot ? <span className="badge-neutral">{snapshot.backend}</span> : null}
+
+        <div className="grid gap-3 md:grid-cols-3">
+          <article className="panel p-4">
+            <h2 className="text-lg">1. Combine test conditions</h2>
+            <p className="mt-2 text-sm leading-6 text-fg-secondary">
+              Combine KAIA, bank, and mobile payments, one-time airdrops, auctions, and different image sizes and
+              orientations.
+            </p>
+          </article>
+          <article className="panel p-4">
+            <h2 className="text-lg">2. Generate data automatically</h2>
+            <p className="mt-2 text-sm leading-6 text-fg-secondary">
+              One CLI command creates validated edition metadata and local images, without depending on back-office
+              uploads.
+            </p>
+          </article>
+          <article className="panel p-4">
+            <h2 className="text-lg">3. Design and run tests</h2>
+            <p className="mt-2 text-sm leading-6 text-fg-secondary">
+              Use each data set and its expected result to write test cases, then run purchase, claim, and rejection
+              scenarios on the mock chain.
+            </p>
+          </article>
         </div>
       </section>
+
+      <GeneratedTestData />
 
       <SignerBar onError={setError} />
 
@@ -294,6 +330,25 @@ export default function HomePage() {
           </div>
         </form>
       </details>
+
+      <nav aria-label="Explore this project" className="grid gap-3 pt-1 md:grid-cols-2">
+        <section className="panel p-4">
+          <h2 className="text-lg">
+            <Link href="/quality" className="link">Quality</Link>
+          </h2>
+          <p className="mt-2 text-sm text-fg-secondary">
+            Read the QA hypothesis, test suites, pass criteria, quality references, and known gaps.
+          </p>
+        </section>
+        <section className="panel p-4">
+          <h2 className="text-lg">
+            <Link href="/docs" className="link">Docs</Link>
+          </h2>
+          <p className="mt-2 text-sm text-fg-secondary">
+            See the architecture, test oracles, Kairos boundary, and instructions for running the project locally.
+          </p>
+        </section>
+      </nav>
     </div>
   );
 }

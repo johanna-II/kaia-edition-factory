@@ -40,7 +40,7 @@ export default function SuiteGrid({
   const runnableCount = RUNNABLE_SUITE_IDS.length;
 
   const summary = useMemo(
-    () => `${runnableCount} live mock runs · QR inspect · inventory on Quality`,
+    () => `${runnableCount} runnable mock cases · QR inspection`,
     [runnableCount],
   );
 
@@ -112,16 +112,16 @@ export default function SuiteGrid({
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <button className="btn-secondary btn-sm" type="button" onClick={() => void runAll()}>
-            Run all {runnableCount} live mock cases
+            Run all {runnableCount} mock cases
           </button>
           <Link href="/quality" className="text-xs text-fg-muted underline decoration-line underline-offset-2 hover:text-fg">
-            Quality inventory
+            QA strategy
           </Link>
         </div>
       </div>
       <p className="mb-2 px-1 text-xs text-fg-secondary">
-        Live cards run mock JSON-RPC actions or confirm a rejection. The dashed QR card only inspects the claim page.
-        Combo counts, pytest totals, and the mainnet guard live on Quality. This UI never asks for a private key.
+        Select a case to run it on the mock chain or confirm an expected rejection. The dashed QR card opens the claim
+        page. This UI never asks for a private key.
       </p>
       <div className="mb-3 px-1">
         <p className="sr-only" aria-live="polite">

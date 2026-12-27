@@ -58,8 +58,11 @@ export default function DocsPage() {
           <p className="eyebrow">§ Docs</p>
           <h1 className="mt-1 text-4xl md:text-5xl">Documentation</h1>
           <p className="mt-3 max-w-2xl text-fg-secondary">
-            Mock-first KIP-17 factory for Kaia. This page records the stack, architecture, test strategy, and
-            which suites actually run. Live counts from pytest collect are on{" "}
+            Test data generator for Kaia KIP-17 NFT editions. Run{" "}
+            <code className="font-mono text-sm">python -m edition generate --out test-data</code> to generate combined
+            edition metadata and images offline. This page records the stack, architecture, test
+            oracles, and which suites actually run. The QA strategy, pass criteria, quality references, and collected
+            test inventory are on{" "}
             <Link href="/quality" className="link">
               Quality
             </Link>

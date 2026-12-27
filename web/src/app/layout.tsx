@@ -27,7 +27,7 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: "Kaia Edition Factory",
-  description: "KIP-17 edition drops on Kaia Kairos with a mock-first UI.",
+  description: "Automatically generate Kaia NFT test data across payment methods, image resolutions, orientations, and airdrop limits.",
   icons: {
     icon: "/favicon.svg",
   },

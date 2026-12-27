@@ -280,7 +280,7 @@ export const SUITE_CASES: readonly SuiteCase[] = [
   },
   {
     id: "pytest-total",
-    title: "Pytest collected · 726",
+    title: "Pytest collected · 727",
     detail: "Inventory only. Five pytest layers. This card does not run pytest.",
     category: "inventory",
     kind: "inventory",

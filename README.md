@@ -1,6 +1,15 @@
 # kaia-edition-factory
 
-KIP-17 edition factory for Kaia.
+Test data generator for KIP-17 NFT editions on Kaia.
+
+The main purpose is to generate NFT test data automatically. One command combines payment methods, image resolutions and orientations, and claim limits, producing data that QA can use immediately to design and run tests. The goal is to reduce test preparation time by 98% or more and to remove the dependency on manually uploading images and entering details in the shared back office.
+
+```powershell
+$env:PYTHONPATH = "src"
+python -m edition generate --out test-data
+```
+
+This offline command generates 42 data sets: 7 distribution types × 3 image orientations (landscape, portrait, square) × 2 resolutions. The output contains metadata JSON, PNG images, `manifest.json`, and `cases.csv` with expected results. Refresh the web download with `python scripts/make_web_test_data.py`.
 
 `edition=btc` is rejected. Supported kinds are `eth` and `auction`. Klaytn is Kaia: live mode talks only to Kairos (`chain id 1001`). Mainnet `8217` is hard-blocked.
 
@@ -66,12 +75,12 @@ python -m mock_chain.run_server
 
 | Layer | Collected |
 |-------|----------:|
-| Unit | 64 |
+| Unit | 65 |
 | Integration | 648 |
 | Contract (artifacts) | 6 |
 | Security | 7 |
 | Performance | 1 |
-| **Total** | **726** |
+| **Total** | **727** |
 
 Create covering arrays: **264** CLI helper, **114** CLI process, **241** web factory. The web 241 run only if the local factory on port 3460 is up. GitHub CI does not start Next.js, so those cases skip in CI. Skip is not PASS.
 

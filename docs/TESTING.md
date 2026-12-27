@@ -2,6 +2,14 @@
 
 Mock-first pytest suite. Live Kairos deploy is not part of the default run. Missing operator key is `SKIP`, not `PASS`.
 
+## Why this strategy exists
+
+The main purpose is automated test data generation. Preparing data previously required manual image uploads and data entry in a back-office admin page shared by QA, product managers, and other teams. Uploads could fail frontend validation, and a back-office problem could block testing entirely.
+
+`python -m edition generate --out test-data` combines distribution types, image resolutions and orientations, and claim limits into reusable data for test design and execution. The target is to reduce test preparation time by 98% or more: `(manual time - automated time) / manual time × 100`. This is a target, and this repository does not publish a timing comparison. Generated data can then be used with the mock chain to verify purchases, claims, auctions, and rejection cases.
+
+ISO/IEC 25010 organizes quality characteristics. ISO/IEC/IEEE 29119 informs test documentation and techniques such as boundary value analysis and state transition testing. NIST combinatorial testing informs the create covering arrays. KIP-17 and ERC-721 define the token interface, and JSON-RPC 2.0 defines the mock and testnet RPC format. These are references; this repository does not claim certification.
+
 Create coverage design: [CREATE_TEST_DESIGN.md](CREATE_TEST_DESIGN.md). Architecture: [ARCHITECTURE.md](ARCHITECTURE.md). Chain and metadata: [CHAIN.md](CHAIN.md), [METADATA.md](METADATA.md).
 
 ## How to run
@@ -62,12 +70,12 @@ Collected with `pytest --collect-only --mode mock` on this tree:
 
 | Layer | Path | Collected | Runner | What it pins down |
 |-------|------|----------:|--------|-------------------|
-| Unit | `tests/unit` | 64 | pytest | Rules, ABI helpers, chain guards, metadata/QR, create-combo design, web form field presence |
+| Unit | `tests/unit` | 65 | pytest | Rules, ABI helpers, chain guards, metadata/QR, create-combo design, web form field presence |
 | Integration | `tests/integration` | 648 | pytest + mock JSON-RPC | Mock buy/claim/auction/bulk, HTTP mock `:8546`, 264 helper creates, 114 CLI process creates, 241 web creates when the factory is up |
 | Contract | `tests/contracts` | 6 | pytest | Compiled ABI surface, `buy` selector, bytecode present. Not EVM execution. |
 | Security | `tests/security` | 7 | pytest | Mainnet block, no keys in tree, live smoke skip, web bundle has no operator key names |
 | Performance | `tests/performance` | 1 | pytest | Mock bulk of 5 under two seconds |
-| **Total** | | **726** | | |
+| **Total** | | **727** | | |
 
 GitHub CI currently does not start Next.js. Integration collect still includes the 241 web create cases plus 6 web rejection cases; they skip unless the local factory answers.
 

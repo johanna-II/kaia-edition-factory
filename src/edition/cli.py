@@ -61,6 +61,12 @@ def build_parser() -> argparse.ArgumentParser:
     create.add_argument("-i", action="store_true")
     create.add_argument("-o", action="store_true")
 
+    generate = sub.add_parser(
+        "generate", help="generate combined NFT test data and images offline"
+    )
+    generate.add_argument("--mode", choices=["mock"], default="mock")
+    generate.add_argument("--out", type=Path, default=Path("test-data"))
+
     mock_server = sub.add_parser("mock-server", help="start mock JSON-RPC on :8546")
     _add_mode(mock_server)
 
@@ -87,6 +93,19 @@ def main(argv: list[str] | None = None) -> int:
             from mock_chain.server import main as serve
 
             serve()
+            return 0
+        if args.command == "generate":
+            from edition.generate import generate_test_data
+
+            manifest = generate_test_data(args.out)
+            _print(
+                {
+                    "count": manifest["count"],
+                    "out": str(args.out),
+                    "manifest": str(args.out / "manifest.json"),
+                    "cases": str(args.out / "cases.csv"),
+                }
+            )
             return 0
         if args.command == "create":
             params = args.k or {}

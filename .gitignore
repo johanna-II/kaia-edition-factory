@@ -45,6 +45,7 @@ secrets.json
 .mock-chain/
 *.pem
 /QR/
+/test-data/
 .orders.json
 .idempotency.json
 
